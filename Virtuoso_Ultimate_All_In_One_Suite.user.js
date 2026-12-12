@@ -2,7 +2,7 @@
 // @name         Virtuoso Ultimate All-in-One Suite (Bypass + FMHY Shield + YouTube + AutoDL + Captcha + Web Mods)
 // @name:tr      Virtuoso Ultimate Hepsi Bir Arada Suite (Bypass + FMHY Kalkanı + YouTube + AutoDL + Captcha + Web Modları)
 // @namespace    https://virtuoso.userscripts/ultimate-suite
-// @version      1.0.0
+// @version      1.0.1
 // @author       Virtuoso
 // @description  Unified, optimized, Violentmonkey 2.50.0 (MV3) compatible all-in-one userscript combining Bloggerpemula Shortlink Bypassers (v96.8 & v1.3), adLBypasser (v1.6), FMHY + CS.RIN.RU + r/PiratedGames Malicious Site Shield (Offline + Live Auto-Sync), YouTube Ultimate Suite (AdFree + SponsorBlock + Downloader), Captcha Solvers (MoreCaptcha + Audio + noCaptchaAI + SolveMedia), Auto-Downloader (60+ hosts), Flickr Saver, and Lift Web Restrictions (MooMoo.io, Diep.io, Undiscord, Classroom Dark Mode, Facebook/Baidu/Starve/Krunker AdBlock).
 // @description:tr Kısa link bypass, FMHY + CS.RIN.RU + r/PiratedGames zararlı site kalkanı (çevrimdışı + canlı senkronizasyon), YouTube reklamsız + SponsorBlock + indirici, Captcha yardımcıları, otomatik dosya indirici ve çoklu site modlarını tek çatı altında toplayan Violentmonkey 2.50.0 uyumlu ultimate userscript.
@@ -1838,6 +1838,8 @@
   BypassedByBloggerPemula(/triggeredplay.com/, () => {if (location.href.includes('#')) {let trigger = new URLSearchParams(window.location.hash.substring(1));
       let redplay = trigger.get('url');if (redplay) {let decodedUrl = DecodeBase64(redplay);window.location.href = decodedUrl;}}});
   BypassedByBloggerPemula(/adbtc.top/, () => {CaptchaDone(() => {DoIfExists("input[class^=btn]");});let count = 0; setInterval(function() {if (bp("div.col.s4> a") && !bp("div.col.s4> a").className.includes("hide")) {count = 0;
+    bp("div.col.s4> a").click();} else {count = count + 1;}}, 5000); window.onbeforeunload = function() {if (unsafeWindow.myWindow) {unsafeWindow.myWindow.close();}
+      if (unsafeWindow.coinwin) {let popc = unsafeWindow.coinwin; unsafeWindow.coinwin = {}; popc.close();}};});
 
     })();
 
