@@ -2,7 +2,7 @@
 // @name         Virtuoso Ultimate All-in-One Suite (Bypass + FMHY Shield + YouTube + AutoDL + Captcha + Web Mods)
 // @name:tr      Virtuoso Ultimate Hepsi Bir Arada Suite (Bypass + FMHY Kalkanı + YouTube + AutoDL + Captcha + Web Modları)
 // @namespace    https://virtuoso.userscripts/ultimate-suite
-// @version      1.0.1
+// @version      1.0.2
 // @author       Virtuoso
 // @description  Unified, optimized, Violentmonkey 2.50.0 (MV3) compatible all-in-one userscript combining Bloggerpemula Shortlink Bypassers (v96.8 & v1.3), adLBypasser (v1.6), FMHY + CS.RIN.RU + r/PiratedGames Malicious Site Shield (Offline + Live Auto-Sync), YouTube Ultimate Suite (AdFree + SponsorBlock + Downloader), Captcha Solvers (MoreCaptcha + Audio + noCaptchaAI + SolveMedia), Auto-Downloader (60+ hosts), Flickr Saver, and Lift Web Restrictions (MooMoo.io, Diep.io, Undiscord, Classroom Dark Mode, Facebook/Baidu/Starve/Krunker AdBlock).
 // @description:tr Kısa link bypass, FMHY + CS.RIN.RU + r/PiratedGames zararlı site kalkanı (çevrimdışı + canlı senkronizasyon), YouTube reklamsız + SponsorBlock + indirici, Captcha yardımcıları, otomatik dosya indirici ve çoklu site modlarını tek çatı altında toplayan Violentmonkey 2.50.0 uyumlu ultimate userscript.
@@ -34,7 +34,6 @@
 // @connect      us-central1-social-infra-prod.cloudfunctions.net
 // @connect      flickr.com
 // @connect      *
-// @require      https://code.jquery.com/jquery-3.6.0.min.js
 // @require      https://greasyfork.org/scripts/423602-msgpack/code/msgpack.js
 // @icon         https://i.ibb.co/qgr0H1n/BASS-Blogger-Pemula.png
 // @license      MIT
@@ -90,6 +89,19 @@
   const IS_IFRAME = (() => {
     try { return window.self !== window.top; } catch { return true; }
   })();
+
+  // Trusted Types (TrustedHTML) compatibility for YouTube, Google, Classroom & strict CSP sites
+  const _ttPolicy = (() => {
+    try {
+      const tt = UW.trustedTypes || window.trustedTypes;
+      if (tt && typeof tt.createPolicy === 'function') {
+        return tt.createPolicy('virtuoso-ultimate-html', { createHTML: s => s });
+      }
+    } catch {}
+    return null;
+  })();
+  const toTrustedHTML = s => (_ttPolicy ? _ttPolicy.createHTML(s) : s);
+  const setHTML = (el, html) => { if (el) el.innerHTML = toTrustedHTML(html); };
 
   // ======================================================================================================
   // 0. VIOLENTMONKEY 2.50.0 (MV3) COMPATIBILITY LAYER & BUILT-IN SHADOW DOM SETTINGS PANEL
@@ -592,12 +604,12 @@
     try { window.stop(); } catch {}
     const mount = () => {
       try {
-        document.documentElement.innerHTML = '<head><meta charset="utf-8"><title>BLOCKED — Virtuoso FMHY Shield</title></head><body style="margin:0;background:#0b0d12;"></body>';
+        setHTML(document.documentElement, '<head><meta charset="utf-8"><title>BLOCKED — Virtuoso FMHY Shield</title></head><body style="margin:0;background:#0b0d12;"></body>');
       } catch {}
       const hostEl = document.createElement('div');
       hostEl.id = 'virtuoso-fmhy-shield';
       const shadow = hostEl.attachShadow({ mode: 'open' });
-      shadow.innerHTML = `
+      setHTML(shadow, `
         <style>
           :host { position: fixed; inset: 0; z-index: 2147483647; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at top, #2a0c12 0%, #0b0d12 70%); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; color: #f4f6fa; }
           .card { max-width: 620px; width: 92vw; background: #141720; border: 2px solid #e53935; border-radius: 14px; padding: 28px; box-shadow: 0 24px 60px rgba(0,0,0,.75); }
@@ -626,7 +638,7 @@
             <button class="allow" id="v-allow">Riski Biliyorum (Bu Oturumda İzin Ver)</button>
           </div>
         </div>
-      `;
+      `);
       shadow.getElementById('v-back').onclick = () => {
         if (history.length > 1) history.back();
         else location.href = 'https://fmhy.net/';
@@ -648,7 +660,7 @@
       const el = document.createElement('div');
       el.id = 'virtuoso-fmhy-caution';
       const sh = el.attachShadow({ mode: 'open' });
-      sh.innerHTML = `
+      setHTML(sh, `
         <style>
           :host { position: fixed; top: 0; left: 0; right: 0; z-index: 2147483646; font-family: system-ui, sans-serif; }
           .bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #2b2100; color: #ffe082; border-bottom: 2px solid #f59e0b; padding: 8px 16px; font-size: 13px; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
@@ -658,7 +670,7 @@
           <span>⚠️ <strong>FMHY Uyarısı (${hostname}):</strong> ${reason}</span>
           <button id="v-dismiss">Kapat</button>
         </div>
-      `;
+      `);
       sh.getElementById('v-dismiss').onclick = () => el.remove();
       (document.body || document.documentElement).appendChild(el);
     };
@@ -818,7 +830,7 @@
       </div>
     `).join('');
 
-    shadow.innerHTML = `
+    setHTML(shadow, `
       <style>
         :host { position: fixed; inset: 0; z-index: 2147483647; display: flex; align-items: center; justify-content: center; background: rgba(0,0,0,.74); font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
         .box { width: min(760px, 95vw); max-height: 88vh; display: flex; flex-direction: column; background: #13161f; color: #e8edf7; border: 1px solid #2c354b; border-radius: 12px; box-shadow: 0 24px 64px rgba(0,0,0,.65); overflow: hidden; }
@@ -841,7 +853,7 @@
       <div class="box">
         <div class="head">
           <div>
-            <h2>Virtuoso Ultimate All-in-One Suite v1.0.0</h2>
+            <h2>Virtuoso Ultimate All-in-One Suite v1.0.2</h2>
             <small>Violentmonkey 2.50.0 (MV3) — Credits: Bloggerpemula, Punisher, fir4tozden, gv3dev, LWR Team, FMHY & Community</small>
           </div>
           <button class="close" id="v-close">✕</button>
@@ -855,7 +867,7 @@
           </div>
         </div>
       </div>
-    `;
+    `);
 
     shadow.getElementById('v-close').onclick = () => hostEl.remove();
     shadow.getElementById('v-sync').onclick = () => syncFMHYLiveList(true);
@@ -879,9 +891,17 @@
     (document.body || document.documentElement).appendChild(hostEl);
   }
 
-  if (!IS_IFRAME && typeof GM_registerMenuCommand === 'function') {
-    GM_registerMenuCommand('⚙️ Virtuoso Ultimate Settings', openSettingsModal);
-    GM_registerMenuCommand('🛡️ Sync FMHY Malicious Blocklist Now', () => syncFMHYLiveList(true));
+  if (!IS_IFRAME) {
+    if (typeof GM_registerMenuCommand === 'function') {
+      GM_registerMenuCommand('⚙️ Virtuoso Ultimate Settings', openSettingsModal);
+      GM_registerMenuCommand('🛡️ Sync FMHY Malicious Blocklist Now', () => syncFMHYLiveList(true));
+    }
+    window.addEventListener('keydown', e => {
+      if (e.altKey && e.shiftKey && (e.key === 'V' || e.key === 'v')) {
+        e.preventDefault();
+        openSettingsModal();
+      }
+    }, true);
   }
 
   // ======================================================================================================
@@ -1448,7 +1468,7 @@
       const div = document.createElement('div');
       div.className = 'virtuoso-popup-notification';
       const shadow = div.attachShadow({ mode: 'open' });
-      shadow.innerHTML = `<style>:host{position:fixed;top:15px;right:15px;z-index:2147483645;font-family:system-ui,sans-serif}.popup{background:#181c26;color:#fff;border:1px solid #334155;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:340px;border-radius:8px}.title{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between}.url{font-size:12px;color:#cbd5e1;word-break:break-all;background:#0f1219;padding:8px;border-radius:4px;margin-bottom:12px}.buttons{display:flex;gap:8px}button{font-weight:700;font-size:12px;padding:6px 12px;cursor:pointer;border:none;border-radius:4px}.allow{background:#16a34a;color:#fff}.block{background:#dc2626;color:#fff}.reload{background:#eab308;color:#111}.close{background:none;color:#94a3b8;padding:0 4px}</style><div class="popup"><div class="title"><span>Popup Blocked</span><button class="close">✕</button></div><div class="url">${url || 'about:blank'}</div><div class="buttons"><button class="allow">Open</button><button class="block">Block</button><button class="reload">Reload</button></div></div>`;
+      setHTML(shadow, `<style>:host{position:fixed;top:15px;right:15px;z-index:2147483645;font-family:system-ui,sans-serif}.popup{background:#181c26;color:#fff;border:1px solid #334155;padding:14px;box-shadow:0 8px 24px rgba(0,0,0,.5);max-width:340px;border-radius:8px}.title{font-weight:700;font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between}.url{font-size:12px;color:#cbd5e1;word-break:break-all;background:#0f1219;padding:8px;border-radius:4px;margin-bottom:12px}.buttons{display:flex;gap:8px}button{font-weight:700;font-size:12px;padding:6px 12px;cursor:pointer;border:none;border-radius:4px}.allow{background:#16a34a;color:#fff}.block{background:#dc2626;color:#fff}.reload{background:#eab308;color:#111}.close{background:none;color:#94a3b8;padding:0 4px}</style><div class="popup"><div class="title"><span>Popup Blocked</span><button class="close">✕</button></div><div class="url">${url || 'about:blank'}</div><div class="buttons"><button class="allow">Open</button><button class="block">Block</button><button class="reload">Reload</button></div></div>`);
       const remove = () => div.remove();
       shadow.querySelector('.allow').onclick = () => { callback(true); remove(); };
       shadow.querySelector('.block').onclick = () => { callback(false); remove(); };
@@ -2516,7 +2536,7 @@
               if (!sizeItems.length) return;
               const container = document.createElement('div');
               container.style.cssText = 'background:#fff;border:1px solid #ccc;padding:10px;z-index:1000;margin-bottom:6px;position:relative;border-radius:6px;';
-              container.innerHTML = '<div style="text-align:center;font-weight:bold;color:#333;margin-bottom:4px;">Virtuoso / Bloggerpemula Flickr Saver</div>';
+              setHTML(container, '<div style="text-align:center;font-weight:bold;color:#333;margin-bottom:4px;">Virtuoso / Bloggerpemula Flickr Saver</div>');
               const closeBtn = document.createElement('button');
               closeBtn.textContent = '✕';
               closeBtn.style.cssText = 'position:absolute;top:4px;right:6px;background:none;border:none;font-size:14px;cursor:pointer;color:#333;';
@@ -2980,7 +3000,7 @@
             const elm = bp('ytd-subscribe-button-renderer');
             if (!elm || bp('#dl-bp-button')) return;
             elm.parentElement.style.cssText = 'display:flex;align-items:center;gap:8px;';
-            elm.insertAdjacentHTML('afterend', '<button id="dl-bp-button" style="background:#ff0000;color:#fff;border:none;padding:8px 12px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:600;">DL BP</button>');
+            const dlBpBtn = document.createElement('button'); dlBpBtn.id = 'dl-bp-button'; dlBpBtn.textContent = 'DL BP'; dlBpBtn.style.cssText = 'background:#ff0000;color:#fff;border:none;padding:8px 12px;border-radius:18px;cursor:pointer;font-size:13px;font-weight:600;'; elm.insertAdjacentElement('afterend', dlBpBtn);
             bp('#dl-bp-button').addEventListener('click', () => {
               const vid = getVideoID(location.href);
               if (vid) window.open(`https://bloggerpemula.pythonanywhere.com/youtube/video/${vid}`, '_blank');
